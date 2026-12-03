@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import * as dotenv from "dotenv";
+import OpenAI from "openai";
 
 /**
  *    설치할 패키지
@@ -16,6 +17,9 @@ import * as dotenv from "dotenv";
 // Express 애플리케이션 객체 생성
 const app = express();
 
+// 환경변수 로드
+dotenv.config();
+
 // Cors 설정
 app.use(cors());
 
@@ -27,7 +31,34 @@ app.use(cors());
 app.use(express.json()); // for parsing application/jso
 app.use(express.urlencoded({ extended: true })); // for parsing application/x-www-form-urlencoded
 
+// openai 설정
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
+
+const chatTest = async () => {
+  try {
+    // 제대로 실행될때 구문
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      temperature: 1,
+      max_tokens: 4000,
+      messages: [
+        {
+          role: "user",
+          content: "나 지금 선릉인데 수업 끝나고 놀만한 데 있어?",
+        },
+      ],
+    });
+    console.log("🚀 response:", response.choices[0].message);
+  } catch (error) {
+    // try에서 에러났을때 처리할 구문
+    console.log(error);
+  }
+};
+
 // 서버 실행
 app.listen(8080, () => {
-  console.log("서버 ON", process.env.CLIENT_URL);
+  console.log("서버 ON", process.env.OPENAI_API_KEY);
+  chatTest();
 });
